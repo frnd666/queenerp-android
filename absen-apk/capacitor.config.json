@@ -1,0 +1,15 @@
+{
+  "appId": "id.my.queenerp.absen",
+  "appName": "QueenERP Absen",
+  "webDir": "www",
+  "server": {
+    "url": "https://queenerp.my.id/absen.html",
+    "cleartext": false,
+    "allowNavigation": ["queenerp.my.id", "*.queenerp.my.id"]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
