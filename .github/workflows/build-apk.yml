@@ -70,6 +70,49 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Ensure location & camera permissions in AndroidManifest
+        run: |
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          grep -q "ACCESS_FINE_LOCATION" "$MANIFEST" || \
+            sed -i '/<application/i <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n<uses-permission android:name="android.permission.CAMERA" />' "$MANIFEST"
+
+      - name: Wire LocationGuardPlugin into Capacitor Android
+        run: |
+          if [ -f "../plugins/LocationGuardPlugin.java" ]; then
+            TARGET_DIR="android/app/src/main/java/id/my/queenerp/absen"
+            mkdir -p "$TARGET_DIR"
+            cp ../plugins/LocationGuardPlugin.java "$TARGET_DIR/LocationGuardPlugin.java"
+            python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/src/main/java/id/my/queenerp/absen/MainActivity.java")
+          if p.exists():
+              code = p.read_text(encoding="utf-8")
+              if "LocationGuardPlugin" not in code:
+                  code = code.replace(
+                      "import com.getcapacitor.BridgeActivity;",
+                      "import android.os.Bundle;\nimport com.getcapacitor.BridgeActivity;"
+                  )
+                  target = "super.onCreate(savedInstanceState);"
+                  inject = (
+                      "registerPlugin(LocationGuardPlugin.class);\n"
+                      "    super.onCreate(savedInstanceState);"
+                  )
+                  if "onCreate(" in code:
+                      code = code.replace(target, inject, 1)
+                  else:
+                      code = code.replace(
+                          "public class MainActivity extends BridgeActivity {",
+                          "public class MainActivity extends BridgeActivity {\n"
+                          "  @Override\n"
+                          "  public void onCreate(Bundle savedInstanceState) {\n"
+                          "    registerPlugin(LocationGuardPlugin.class);\n"
+                          "    super.onCreate(savedInstanceState);\n"
+                          "  }"
+                      )
+                  p.write_text(code, encoding="utf-8")
+          PY
+          fi
+
       - name: Build Debug APK (Absen Online)
         working-directory: absen-apk/android
         run: |
