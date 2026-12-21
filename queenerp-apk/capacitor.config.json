@@ -1,0 +1,15 @@
+{
+  "appId": "id.my.queenerp.app",
+  "appName": "QueenERP",
+  "webDir": "www",
+  "server": {
+    "url": "https://queenerp.my.id",
+    "cleartext": false,
+    "allowNavigation": ["queenerp.my.id", "*.queenerp.my.id"]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}
