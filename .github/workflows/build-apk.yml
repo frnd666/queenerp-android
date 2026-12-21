@@ -1,0 +1,83 @@
+name: Build QueenERP & Absen APKs
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-queenerp-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: queenerp-apk
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & add Android platform
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Debug APK (QueenERP)
+        working-directory: queenerp-apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload QueenERP APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QueenERP-APK
+          path: queenerp-apk/android/app/build/outputs/apk/debug/app-debug.apk
+
+  build-absen-apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: absen-apk
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies & add Android platform
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+
+      - name: Build Debug APK (Absen Online)
+        working-directory: absen-apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Absen Online APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QueenERP-Absen-APK
+          path: absen-apk/android/app/build/outputs/apk/debug/app-debug.apk
